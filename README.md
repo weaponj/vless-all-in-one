@@ -5,7 +5,7 @@
 ## 一键运行
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/weaponj/vless-all-in-one/main/vless-server.sh -o /root/vless-server.sh && chmod +x /root/vless-server.sh && bash /root/vless-server.sh
+bash <(curl -LfsS https://raw.githubusercontent.com/weaponj/vless-all-in-one/main/vless-server.sh)
 ```
 
 ## 架构说明

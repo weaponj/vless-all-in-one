@@ -1389,6 +1389,9 @@ send_expire_warnings() {
 # 安装过期检查 cron job (每天 3:00)
 install_expire_check_cron() {
     local script_path="$0"
+    if [[ "$script_path" == /dev/fd/* || "$script_path" == /proc/*/fd/* || "$script_path" == "bash" || "$script_path" == "-bash" ]]; then
+        script_path="/usr/local/bin/vless-server.sh"
+    fi
     local cron_cmd="0 3 * * * $script_path --check-expire --notify >/dev/null 2>&1"
     
     if crontab -l 2>/dev/null | grep -q "check-expire"; then
@@ -1404,6 +1407,9 @@ install_expire_check_cron() {
 # 返回: 0=已存在, 1=新安装成功, 2=安装失败
 ensure_expire_check_cron() {
     local script_path="$(readlink -f "$0" 2>/dev/null || echo "$0")"
+    if [[ "$script_path" == /dev/fd/* || "$script_path" == /proc/*/fd/* || "$script_path" == pipe:* || "$script_path" == "bash" || "$script_path" == "-bash" ]]; then
+        script_path="/usr/local/bin/vless-server.sh"
+    fi
     local cron_cmd="0 3 * * * $script_path --check-expire --notify >/dev/null 2>&1"
     
     # 如果已存在则跳过
@@ -2027,7 +2033,10 @@ set_traffic_interval() {
 # 创建流量统计定时任务
 setup_traffic_cron() {
     local interval="${1:-$(get_traffic_interval)}"
-    local script_path=$(readlink -f "$0")
+    local script_path=$(readlink -f "$0" 2>/dev/null || echo "$0")
+    if [[ "$script_path" == /dev/fd/* || "$script_path" == /proc/*/fd/* || "$script_path" == pipe:* || "$script_path" == "bash" || "$script_path" == "-bash" ]]; then
+        script_path="/usr/local/bin/vless-server.sh"
+    fi
     local cron_cmd="*/$interval * * * * $script_path --sync-traffic >/dev/null 2>&1"
     
     # 先移除旧的定时任务
@@ -10746,9 +10755,11 @@ _auto_update_system_script() {
     
     # 获取当前脚本的绝对路径
     local real_path=""
-    if [[ "$current_script" == /* ]]; then
+    if [[ "$current_script" == /dev/fd/* || "$current_script" == /proc/*/fd/* || "$current_script" == "bash" || "$current_script" == "-bash" ]]; then
+        real_path=""
+    elif [[ "$current_script" == /* ]]; then
         real_path="$current_script"
-    elif [[ "$current_script" != "bash" && "$current_script" != "-bash" && -f "$current_script" ]]; then
+    elif [[ -f "$current_script" ]]; then
         real_path="$(cd "$(dirname "$current_script")" 2>/dev/null && pwd)/$(basename "$current_script")"
     fi
     
@@ -10783,12 +10794,12 @@ create_shortcut() {
 
     # 获取当前脚本的绝对路径（解析软链接）
     local real_path
-    if [[ "$current_script" == /* ]]; then
+    if [[ "$current_script" == /dev/fd/* || "$current_script" == /proc/*/fd/* || "$current_script" == "bash" || "$current_script" == "-bash" ]]; then
+        # 内存运行模式 (curl | bash 或 bash <(curl ...))，从网络下载
+        real_path=""
+    elif [[ "$current_script" == /* ]]; then
         # 解析软链接获取真实路径
         real_path=$(readlink -f "$current_script" 2>/dev/null || echo "$current_script")
-    elif [[ "$current_script" == "bash" || "$current_script" == "-bash" ]]; then
-        # 内存运行模式 (curl | bash)，从网络下载
-        real_path=""
     else
         real_path="$(cd "$(dirname "$current_script")" 2>/dev/null && pwd)/$(basename "$current_script")"
         # 解析软链接
@@ -25268,12 +25279,17 @@ do_update() {
     fi
     
     # 获取当前脚本路径
-    local script_path=$(readlink -f "$0")
-    local script_dir=$(dirname "$script_path")
-    local script_name=$(basename "$script_path")
+    local script_path=$(readlink -f "$0" 2>/dev/null || echo "$0")
     
     # 系统目录的脚本路径
     local system_script="/usr/local/bin/vless-server.sh"
+    
+    # 内存运行模式 (bash <(curl ...)) 时直接更新系统脚本
+    if [[ "$script_path" == /dev/fd/* || "$script_path" == /proc/*/fd/* || "$script_path" == pipe:* || "$script_path" == "bash" || "$script_path" == "-bash" || ! -f "$script_path" ]]; then
+        script_path="$system_script"
+    fi
+    local script_dir=$(dirname "$script_path")
+    local script_name=$(basename "$script_path")
     
     # 备份当前脚本
     cp "$script_path" "${script_path}.bak" 2>/dev/null
