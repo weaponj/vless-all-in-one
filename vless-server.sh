@@ -13,15 +13,15 @@
 #  适配: Alpine/Debian/Ubuntu/CentOS
 #  
 #  
-#  作者: coldboy404
-#  项目地址: https://github.com/coldboy404/vless-all-in-one
+#  作者: weaponj
+#  项目地址: https://github.com/weaponj/vless-all-in-one
 #═══════════════════════════════════════════════════════════════════════════════
 
 readonly VERSION="2026.9.15.1"
-readonly AUTHOR="coldboy404"
-readonly REPO_URL="https://github.com/coldboy404/vless-all-in-one"
-readonly SCRIPT_REPO="coldboy404/vless-all-in-one"
-readonly SCRIPT_RAW_URL="https://raw.githubusercontent.com/coldboy404/vless-all-in-one/main/vless-server.sh"
+readonly AUTHOR="weaponj"
+readonly REPO_URL="https://github.com/weaponj/vless-all-in-one"
+readonly SCRIPT_REPO="weaponj/vless-all-in-one"
+readonly SCRIPT_RAW_URL="https://raw.githubusercontent.com/weaponj/vless-all-in-one/main/vless-server.sh"
 readonly CFG="/etc/vless-reality"
 readonly ACME_DEFAULT_EMAIL="acme@vaio.com"
 
